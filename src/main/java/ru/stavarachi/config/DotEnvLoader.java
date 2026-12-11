@@ -4,11 +4,11 @@ import io.github.cdimascio.dotenv.Dotenv;
 import lombok.Getter;
 
 public final class DotEnvLoader {
-    private final Dotenv dotenv = Dotenv.configure()
+    private static final Dotenv dotenv = Dotenv.configure()
             .ignoreIfMissing()
             .load();
 
-    private String get(String key) {
+    private static String get(String key) {
         String result = dotenv.get(key);
 
         if (result.isBlank()) {
@@ -18,18 +18,21 @@ public final class DotEnvLoader {
         return result;
     }
 
-
-    //telegram
+    //Telegram
     @Getter
-    private final String telegramToken = get("TELEGRAM_TOKEN");
+    private static final String telegramToken = get("TELEGRAM_TOKEN");
     @Getter
-    private final String telegramUsername = get("TELEGRAM_USERNAME");
+    private static final String telegramUsername = get("TELEGRAM_USERNAME");
 
     //PostgreSQL
     @Getter
-    private final String databaseUrl = get("DATABASE_URL");
+    private static final String databaseUrl = get("DATABASE_URL");
     @Getter
-    private final String databaseUsername = get("DATABASE_USERNAME");
+    private static final String databaseUsername = get("DATABASE_USERNAME");
     @Getter
-    private final String databasePassword = get("DATABASE_PASSWORD");
+    private static final String databasePassword = get("DATABASE_PASSWORD");
+
+    //Admin
+    @Getter
+    private static final Long adminId = Long.parseLong(get("ADMIN_ID"));
 }

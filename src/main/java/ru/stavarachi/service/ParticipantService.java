@@ -4,6 +4,8 @@ import org.jetbrains.annotations.NotNull;
 import ru.stavarachi.domain.Participant;
 import ru.stavarachi.persistance.PostgresSQLParticipantPersistanse;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -32,36 +34,18 @@ public class ParticipantService {
     public void update() {
         List<Participant> participantList = postgresSQLParticipantPersistanse.findAll();
 
-        for (Participant participant : participantList) {
-            Participant player = getParticipant(participantList, participant);
+        Collections.shuffle(participantList);
 
-            participant.setRecipientId(player.getChatId());
-            participant.setRecipientUsername(player.getUsername());
+        for (int i = 0; i < participantList.size(); i++) {
+            Participant participant = participantList.get(i);
 
-            Participant target = participantList.stream()
-                    .filter(p -> p.equals(player))
-                    .findFirst()
-                    .orElse(null);
-
-            target.setFree(false);
+            Participant recipient = participantList.get((i + 1) % participantList.size());
+            participant.setRecipientId(recipient.getChatId());
+            participant.setRecipientUsername(recipient.getUsername());
         }
 
         for (Participant participant : participantList) {
             postgresSQLParticipantPersistanse.update(participant);
         }
-    }
-
-    public Participant getParticipant(@NotNull List<Participant> participantList, @NotNull Participant targetPlayer) {
-        Participant participant = participantList.get(
-                ThreadLocalRandom
-                        .current()
-                        .nextInt(participantList.size())
-        );
-
-        if (participant.getUsername().equals(targetPlayer.getUsername()) || !participant.isFree()) {
-            getParticipant(participantList, targetPlayer);
-        }
-
-        return participant;
     }
 }

@@ -36,9 +36,8 @@ public class PostgresSQLParticipantPersistanse implements Repository<Participant
                 Participant participant = new Participant(
                         resultSet.getLong("chat_id"),
                         resultSet.getString("username"),
-                        null,
-                        null,
-                        resultSet.getBoolean("free")
+                        resultSet.getLong("recipient_id"),
+                        resultSet.getString("recipient_username")
                 );
 
                 participantList.add(participant);
@@ -93,8 +92,7 @@ public class PostgresSQLParticipantPersistanse implements Repository<Participant
                         resultSet.getLong(1),
                         resultSet.getString(2),
                         resultSet.getLong(3),
-                        resultSet.getString(4),
-                        resultSet.getBoolean(5)
+                        resultSet.getString(4)
                 ));
             }
         } catch (SQLException e) {
@@ -117,11 +115,11 @@ public class PostgresSQLParticipantPersistanse implements Repository<Participant
                 Connection connection = databaseManager.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)
         ) {
-            statement.setString(1, entity.getUsername());
+            statement.setString(1, entity.getRecipientUsername());
             statement.setLong(2, entity.getRecipientId());
             statement.setLong(3, entity.getChatId());
 
-            statement.executeQuery();
+            statement.executeUpdate();
         } catch (SQLException e) {
 
             throw new RuntimeException(e);
